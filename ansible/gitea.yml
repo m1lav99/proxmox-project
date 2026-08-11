@@ -1,0 +1,68 @@
+---
+- name: Deploy Gitea Native Binary
+  hosts: gitea-srv
+  become: true
+  vars:
+    gitea_version: "1.27.1"
+
+  tasks:
+    - name: Install dependencies
+      apt:
+        name: [git, curl, sqlite3]
+        state: present
+        update_cache: yes
+
+    - name: Create git user
+      user:
+        name: git
+        system: yes
+        shell: /bin/bash
+        home: /home/git
+
+    - name: Download Gitea binary
+      get_url:
+        url: "https://dl.gitea.com/gitea/{{ gitea_version }}/gitea-{{ gitea_version }}-linux-amd64"
+        dest: /usr/local/bin/gitea
+        mode: '0755'
+
+    - name: Create directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: git
+        group: git
+        mode: '0750'
+      loop:
+        - /var/lib/gitea
+        - /var/lib/gitea/custom
+        - /var/lib/gitea/data
+        - /var/lib/gitea/log
+        - /etc/gitea
+
+    - name: Create systemd service
+      copy:
+        dest: /etc/systemd/system/gitea.service
+        content: |
+          [Unit]
+          Description=Gitea
+          After=syslog.target network.target
+
+          [Service]
+          RestartSec=2s
+          Type=simple
+          User=git
+          Group=git
+          WorkingDirectory=/var/lib/gitea/
+          ExecStart=/usr/local/bin/gitea web --config /etc/gitea/app.ini
+          Restart=always
+          Environment=USER=git HOME=/home/git GITEA_WORK_DIR=/var/lib/gitea
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Start and enable Gitea
+      systemd:
+        name: gitea
+        state: started
+        enabled: yes
+        daemon_reload: yes
