@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: 'infrastructure-vms'
+    static_configs:
+      - targets:
+          - '192.168.100.94:9100' # gitea-srv
+          - '192.168.100.11:9100' # monitoring-srv
+          - '192.168.100.14:9100' # k8s-master
+          - '192.168.100.51:9100' # k8s-worker-1
+          - '192.168.100.46:9100' # k8s-worker-2
+        labels:
+          env: 'proxmox-cluster'
+
+  - job_name: 'proxmox-host'
+    static_configs:
+      - targets: ['10.12.68.42:9100']
+        labels:
+          instance: 'proxmox-node-1'

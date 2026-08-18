@@ -1,0 +1,57 @@
+---
+- name: Deploy Monitoring Stack (Prometheus, Grafana, Loki)
+  hosts: monitoring
+  become: true
+
+  tasks:
+    - name: Install Docker dependencies
+      apt:
+        name: [apt-transport-https, ca-certificates, curl, gnupg, lsb-release]
+        state: present
+        update_cache: yes
+
+    - name: Add Docker GPG key
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Add Docker repository
+      apt_repository:
+        repo: "deb [arch=amd64] https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+        state: present
+
+    - name: Install Docker and Docker Compose plugin
+      apt:
+        name: [docker-ce, docker-ce-cli, containerd.io, docker-compose-plugin]
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is running
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Create monitoring directory
+      file:
+        path: /opt/monitoring
+        state: directory
+        owner: m1lav
+        group: m1lav
+        mode: '0755'
+
+    - name: Copy monitoring config files
+      copy:
+        src: "files/monitoring/{{ item }}"
+        dest: "/opt/monitoring/{{ item }}"
+        owner: m1lav
+        group: m1lav
+        mode: '0644'
+      loop:
+        - docker-compose.yml
+        - prometheus.yml
+
+    - name: Start Docker Compose stack
+      community.docker.docker_compose_v2:
+        project_src: /opt/monitoring
+        state: present
