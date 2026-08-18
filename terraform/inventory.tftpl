@@ -1,0 +1,15 @@
+[gitea]
+gitea-srv ansible_host=${gitea_ip}
+
+[k8s_master]
+k8s-master ansible_host=${k8s_master_ip}
+
+[k8s_workers]
+%{ for worker in k8s_workers_ips ~}
+${worker.name} ansible_host=${worker.ip}
+%{ endfor ~}
+
+[all:vars]
+ansible_user=m1lav
+ansible_ssh_private_key_file=~/.ssh/id_ed25519
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'

@@ -28,7 +28,7 @@ resource "proxmox_virtual_environment_vm" "gitea_server" {
   }
 
   network_device {
-    bridge = "vmbr0"
+    bridge = "vmbr1"
   }
 
   initialization {
@@ -43,21 +43,4 @@ resource "proxmox_virtual_environment_vm" "gitea_server" {
       keys     = [var.ssh_public_key]
     }
   }
-}
-
-resource "local_file" "ansible_inventory" {
-  content  = <<EOF
-[gitea]
-gitea-srv ansible_host=${proxmox_virtual_environment_vm.gitea_server.ipv4_addresses[1][0]}
-
-[all:vars]
-ansible_user=m1lav
-ansible_ssh_private_key_file=~/.ssh/id_ed25519
-ansible_ssh_common_args='-o StrictHostKeyChecking=no'
-EOF
-  filename = "${path.module}/../ansible/hosts.ini"
-}
-
-output "gitea_ip" {
-  value = proxmox_virtual_environment_vm.gitea_server.ipv4_addresses[1][0]
 }
