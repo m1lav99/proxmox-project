@@ -66,3 +66,24 @@
         state: started
         enabled: yes
         daemon_reload: yes
+
+    - name: Enable Push to Create section in app.ini
+      ansible.builtin.lineinfile:
+        path: /etc/gitea/app.ini
+        line: "[repository]"
+        state: present
+
+    - name: Set ENABLE_PUSH_CREATE_USER to true
+      ansible.builtin.lineinfile:
+        path: /etc/gitea/app.ini
+        regexp: '^ENABLE_PUSH_CREATE_USER'
+        line: 'ENABLE_PUSH_CREATE_USER = true'
+        insertafter: '^\[repository\]'
+      notify: Restart Gitea Service
+
+  handlers:
+    - name: Restart Gitea Service
+      systemd:
+        name: gitea
+        state: restarted
+        

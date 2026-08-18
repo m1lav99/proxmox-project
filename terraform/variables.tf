@@ -6,5 +6,5 @@ variable "proxmox_api_token" {
 
 variable "ssh_public_key" {
   type        = string
-  description = "Публичный SSH-ключ твоей локальной машины для Cloud-Init"
+  description = "Публичный SSH-ключ"
 }

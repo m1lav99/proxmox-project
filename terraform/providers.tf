@@ -9,7 +9,7 @@ terraform {
 }
 
 provider "proxmox" {
-  endpoint  = "https://10.12.68.42:8006/" # IP-адрес Proxmox в твоей сети
+  endpoint  = "https://10.12.68.42:8006/"
   api_token = var.proxmox_api_token
-  insecure  = true # Игнорируем самоподписанный SSL-сертификат
+  insecure  = true
 }
