@@ -28,13 +28,15 @@ resource "proxmox_virtual_environment_vm" "gitea_server" {
   }
 
   network_device {
-    bridge = "vmbr1"
+    bridge      = "vmbr1"
+    mac_address = "bc:24:11:de:76:58"
   }
 
   initialization {
     ip_config {
       ipv4 {
-        address = "dhcp"
+        address = "192.168.100.94/24"
+        gateway = "192.168.100.1"
       }
     }
 
