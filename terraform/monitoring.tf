@@ -15,7 +15,10 @@ resource "proxmox_virtual_environment_vm" "monitoring_server" {
     type  = "host"
   }
 
-  memory { dedicated = 4096 }
+  memory {
+    dedicated = 4096
+    floating  = 2048
+  }
 
   disk {
     datastore_id = "local-lvm"

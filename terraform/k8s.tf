@@ -15,7 +15,10 @@ resource "proxmox_virtual_environment_vm" "k8s_master" {
     type  = "host"
   }
 
-  memory { dedicated = 4096 }
+  memory {
+    dedicated = 4096
+    floating  = 2048
+  }
 
   disk {
     datastore_id = "local-lvm"
@@ -56,7 +59,10 @@ resource "proxmox_virtual_environment_vm" "k8s_workers" {
     type  = "host"
   }
 
-  memory { dedicated = 4096 }
+  memory {
+    dedicated = 4096
+    floating  = 2048
+  }
 
   disk {
     datastore_id = "local-lvm"
